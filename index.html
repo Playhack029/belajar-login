@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login & Register - Supabase</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      padding: 20px;
+      color: #f8fafc;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #3ecf8e, #10b981);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin: 0 auto 16px;
+      box-shadow: 0 8px 16px rgba(62, 207, 142, 0.25);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #94a3b8;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: #3ecf8e;
+      box-shadow: 0 0 0 3px rgba(62, 207, 142, 0.15);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s, background 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: #3ecf8e;
+      color: #052e16;
+      margin-top: 8px;
+    }
+
+    .btn-primary:hover {
+      background: #34d399;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+      margin-top: 16px;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    .message {
+      margin-top: 16px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      text-align: center;
+      display: none;
+    }
+
+    .message.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .message.success {
+      display: block;
+      background: rgba(62, 207, 142, 0.15);
+      border: 1px solid rgba(62, 207, 142, 0.4);
+      color: #6ee7b7;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .user-box {
+      text-align: center;
+    }
+
+    .user-email {
+      display: inline-block;
+      margin: 12px 0;
+      padding: 8px 14px;
+      background: #0f172a;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      color: #3ecf8e;
+      font-size: 0.9rem;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="logo">⚡</div>
+
+    <div id="auth-section">
+      <h1>Selamat Datang</h1>
+      <p class="subtitle">Masuk atau buat akun baru dengan Supabase</p>
+
+      <form id="auth-form">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="contoh@email.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Minimal 6 karakter" minlength="6" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btn-login">Masuk</button>
+        <button type="button" class="btn btn-secondary" id="btn-register">Daftar Akun Baru</button>
+      </form>
+    </div>
+
+    <div id="dashboard-section" class="user-box hidden">
+      <h1>Berhasil Masuk!</h1>
+      <p class="subtitle">Sesi kamu aktif dan tersimpan di Supabase.</p>
+      <div class="user-email" id="user-email-display">-</div>
+      <button type="button" class="btn btn-danger" id="btn-logout">Keluar (Logout)</button>
+    </div>
+
+    <div id="status-msg" class="message"></div>
+  </div>
+
+  <script>
+    // Koneksi langsung ke proyek Supabase kamu
+    const SUPABASE_URL = 'https://yjyfcaotgprxzshjuzck.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_ltz0zetUxDWAAlrosqsZPg_cjp9eood';
+
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const authSection = document.getElementById('auth-section');
+    const dashboardSection = document.getElementById('dashboard-section');
+    const authForm = document.getElementById('auth-form');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const btnRegister = document.getElementById('btn-register');
+    const btnLogout = document.getElementById('btn-logout');
+    const userEmailDisplay = document.getElementById('user-email-display');
+    const statusMsg = document.getElementById('status-msg');
+
+    function showMessage(text, type) {
+      statusMsg.textContent = text;
+      statusMsg.className = `message ${type}`;
+    }
+
+    function clearMessage() {
+      statusMsg.className = 'message';
+      statusMsg.textContent = '';
+    }
+
+    function updateUI(user) {
+      if (user) {
+        authSection.classList.add('hidden');
+        dashboardSection.classList.remove('hidden');
+        userEmailDisplay.textContent = user.email;
+      } else {
+        authSection.classList.remove('hidden');
+        dashboardSection.classList.add('hidden');
+        userEmailDisplay.textContent = '-';
+      }
+    }
+
+    async function checkSession() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      updateUI(session?.user || null);
+    }
+
+    // Proses LOGIN
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMessage();
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        showMessage('Gagal masuk: ' + error.message, 'error');
+      } else {
+        showMessage('Berhasil masuk!', 'success');
+        updateUI(data.user);
+      }
+    });
+
+    // Proses REGISTER (Daftar)
+    btnRegister.addEventListener('click', async () => {
+      clearMessage();
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!email || password.length < 6) {
+        showMessage('Isi email dengan benar dan password minimal 6 karakter.', 'error');
+        return;
+      }
+
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password
+      });
+
+      if (error) {
+        showMessage('Gagal daftar: ' + error.message, 'error');
+      } else if (data.user && !data.session) {
+        showMessage('Pendaftaran berhasil! Cek inbox email kamu untuk konfirmasi.', 'success');
+      } else {
+        showMessage('Akun berhasil dibuat dan langsung masuk!', 'success');
+        updateUI(data.user);
+      }
+    });
+
+    // Proses LOGOUT
+    btnLogout.addEventListener('click', async () => {
+      clearMessage();
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) {
+        showMessage('Gagal keluar: ' + error.message, 'error');
+      } else {
+        updateUI(null);
+        authForm.reset();
+        showMessage('Kamu sudah keluar.', 'success');
+      }
+    });
+
+    checkSession();
+  </script>
+</body>
+</html>
